@@ -1,0 +1,17 @@
+# .NET
+**/bin/
+**/obj/
+*.user
+*.suo
+back/api-test.*.log
+
+# Banco e segredos locais
+database/.env
+back/appsettings.Development.json
+
+# Editores e sistema
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

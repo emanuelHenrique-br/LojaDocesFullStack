@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Doceria Divina — doces artesanais feitos para transformar pequenos momentos.">
+  <title>Doceria Divina — Feito à mão, impossível esquecer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="javascript.js" defer></script>
+</head>
+<body>
+  <div class="announcement">
+    <span>Feitos à mão, todos os dias</span>
+    <span class="announcement__divider"></span>
+    <span>Entrega grátis acima de R$ 120</span>
+  </div>
+
+  <header class="header">
+    <a class="brand" href="#" aria-label="Doceria Divina, início">
+      <span class="brand__mark">D</span>
+      <span><strong>Doceria</strong><em>Divina</em></span>
+    </a>
+
+    <nav class="nav" aria-label="Navegação principal">
+      <a class="active" href="#catalogo">Encomende</a>
+      <a href="#historia">Nossa história</a>
+      <a href="#presentes">Presentes</a>
+    </nav>
+
+    <div class="header__actions">
+      <button class="icon-button search-toggle" type="button" aria-label="Abrir busca">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+      </button>
+      <button class="cart-button" type="button" data-open-cart aria-label="Abrir carrinho">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"></path><path d="M9 9V6a3 3 0 0 1 6 0v3"></path></svg>
+        <span>Sacola</span>
+        <strong id="cartCount">0</strong>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero__copy">
+        <p class="eyebrow">Confeitaria artesanal · desde 2018</p>
+        <h1>Pequenos luxos.<br><em>Grandes vontades.</em></h1>
+        <p class="hero__text">Receitas autorais, ingredientes de verdade e aquele cuidado que dá para sentir na primeira colherada.</p>
+        <div class="hero__actions">
+          <a class="button button--primary" href="#catalogo">Quero provar <span>→</span></a>
+          <button class="text-button" type="button" data-filter-shortcut="presentes">Ver opções para presente</button>
+        </div>
+        <div class="hero__proof">
+          <div class="avatars" aria-hidden="true"><span>MA</span><span>CL</span><span>JP</span></div>
+          <div><strong>4,9 <span class="stars">★★★★★</span></strong><small>mais de 2 mil clientes apaixonados</small></div>
+        </div>
+      </div>
+
+      <div class="hero__visual">
+        <div class="hero__photo">
+          <img src="assets/products/copo-morango.webp" alt="Copo da felicidade com morangos frescos, creme e brownie">
+        </div>
+        <div class="floating-note">
+          <span>queridinho da casa</span>
+          <strong>Copo da Felicidade</strong>
+          <small>camadas que não acabam mais</small>
+        </div>
+        <span class="hero__seal">100%<small>artesanal</small></span>
+      </div>
+    </section>
+
+    <section class="benefits" aria-label="Nossos diferenciais">
+      <div><span>◇</span><p><strong>Ingredientes selecionados</strong><small>Chocolate nobre e frutas frescas</small></p></div>
+      <div><span>♡</span><p><strong>Produção artesanal</strong><small>Feito à mão em pequenos lotes</small></p></div>
+      <div><span>⌁</span><p><strong>Chega impecável</strong><small>Embalagem segura e cheia de carinho</small></p></div>
+    </section>
+
+    <section class="catalog" id="catalogo">
+      <div class="section-heading">
+        <div><p class="eyebrow">Escolha seu momento</p><h2>Vontade tem nome.</h2></div>
+        <p>Do mimo para depois do almoço ao presente que rouba a cena.</p>
+      </div>
+
+      <div class="catalog__toolbar">
+        <div class="filters" id="filters" aria-label="Filtrar produtos"></div>
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+          <input id="searchInput" type="search" placeholder="Busque sua vontade..." autocomplete="off">
+        </label>
+      </div>
+
+      <div class="product-grid" id="productGrid" aria-live="polite"></div>
+      <p class="empty-state" id="emptyState" hidden>Nenhuma delícia encontrada. Tente outro sabor.</p>
+    </section>
+
+    <section class="story" id="historia">
+      <div class="story__card">
+        <p class="eyebrow">Mais que sobremesa</p>
+        <h2>A gente acredita que carinho também se serve.</h2>
+        <p>Cada receita nasce na nossa cozinha, em pequenos lotes, respeitando o tempo de cada ingrediente. O resultado? Doces com gosto de celebração — até numa terça-feira qualquer.</p>
+        <a href="#catalogo">Conheça nossos sabores <span>→</span></a>
+      </div>
+      <div class="story__quote"><span>“</span><p>Bonito por fora.<br><em>Surpreendente por dentro.</em></p></div>
+    </section>
+
+    <section class="gift" id="presentes">
+      <div><p class="eyebrow">Presenteie sem erro</p><h2>Um carinho que chega em forma de doce.</h2></div>
+      <p>Monte sua caixa, escreva um recado e deixe o resto com a gente.</p>
+      <button class="button button--light" type="button" data-filter-shortcut="presentes">Escolher presente <span>→</span></button>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand brand--footer" href="#"><span class="brand__mark">D</span><span><strong>Doceria</strong><em>Divina</em></span></a>
+    <p>Feito com manteiga, chocolate e uma dose generosa de afeto.</p>
+    <small>© 2026 Doceria Divina. Todos os direitos reservados.</small>
+  </footer>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true" aria-labelledby="cartTitle">
+    <div class="cart-drawer__header">
+      <div><p class="eyebrow">Sua seleção</p><h2 id="cartTitle">Sacola</h2></div>
+      <button class="close-button" type="button" data-close-cart aria-label="Fechar carrinho">×</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-empty" id="cartEmpty">
+      <span>♡</span>
+      <h3>Sua sacola está esperando.</h3>
+      <p>Escolha uma delícia para começar.</p>
+      <button class="text-button" type="button" data-close-cart>Voltar ao cardápio</button>
+    </div>
+    <div class="cart-summary" id="cartSummary" hidden>
+      <div><span>Subtotal</span><strong id="cartSubtotal">R$ 0,00</strong></div>
+      <small>Entrega calculada na próxima etapa</small>
+      <button class="button button--primary checkout-button" id="checkoutButton" type="button">Finalizar pedido <span>→</span></button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
