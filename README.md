@@ -1,20 +1,107 @@
-# Doceria Divina
+# Doceria Divina — loja full-stack
 
-Loja virtual full-stack de confeitaria artesanal, com catálogo responsivo,
-carrinho persistente, API REST e pedidos armazenados em PostgreSQL.
+Loja virtual de confeitaria artesanal com catálogo, filtros, busca, carrinho persistido no navegador e pedidos gravados em PostgreSQL. Projeto de portfólio que demonstra a integração entre interface web, API REST e banco relacional.
+
+## Demonstração visual
+
+![Catálogo da Doceria Divina em desktop](docs/preview-desktop.png)
+
+[Ver a captura em celular](docs/preview-mobile.png). As capturas mostram a aplicação local com API e banco ativos. Não há endereço público de demonstração hospedada informado neste repositório.
+
+## Funcionalidades
+
+- Catálogo com busca e filtro por categoria.
+- Carrinho com alteração de quantidades e persistência em `localStorage`.
+- Consulta de produtos e criação/consulta de pedidos pela API.
+- Preços calculados no servidor a partir dos produtos cadastrados.
+- Validação de IDs, quantidades e produtos inexistentes; agrupamento dos itens repetidos.
+- Migrations e seis produtos iniciais aplicados ao iniciar a API.
 
 ## Tecnologias
 
-- HTML, CSS e JavaScript
-- ASP.NET Core 8
-- Entity Framework Core
-- PostgreSQL 16
-- Docker Compose
+| Camada | Tecnologias |
+| --- | --- |
+| Interface | HTML, CSS e JavaScript sem framework. |
+| API | ASP.NET Core 8, Minimal APIs e Entity Framework Core. |
+| Persistência | PostgreSQL 16 e provider Npgsql. |
+| Ambiente local | Docker Compose para o banco. |
+| Verificação | Build .NET, testes de API em Python e fluxo de navegador com Playwright. |
+
+## Executar do zero
+
+Requisitos: **.NET SDK 8**, **Docker Desktop/Engine com Compose** e Git.
+
+```bash
+git clone https://github.com/emanuelHenrique-br/LojaDocesFullStack.git
+cd LojaDocesFullStack
+docker compose -f database/compose.yaml up -d --wait
+dotnet restore back/DoceriaDivina.Api.csproj
+dotnet run --project back/DoceriaDivina.Api.csproj
+```
+
+Abra **http://localhost:5087**. A API serve a interface da pasta `front/`; não é necessário um servidor frontend separado. As migrations são aplicadas automaticamente, por isso o banco precisa estar disponível antes de iniciar a aplicação.
+
+A configuração padrão é **somente para desenvolvimento local**. As credenciais de demonstração de `back/appsettings.json` e `database/compose.yaml` coincidem. Para personalizar portas e credenciais, consulte [a documentação do banco](database/README.md). Não reutilize as credenciais de demonstração em uma implantação real.
 
 ## Estrutura
 
 ```text
-front/      interface e imagens dos produtos
-back/       API, entidades e migrations
-database/   PostgreSQL com Docker Compose
+front/       interface, estilos, scripts e imagens
+back/        API, entidades, configuração do EF e migrations
+database/    Compose, exemplo de ambiente e instruções do PostgreSQL
+scripts/     verificações de API e navegador
+docs/        capturas reais da aplicação
 ```
+
+## API
+
+| Método | Rota | Uso |
+| --- | --- | --- |
+| GET | `/api` | Estado da API e da conexão com o banco. |
+| GET | `/api/produtos` | Lista de produtos ativos. |
+| GET | `/api/produtos/{id}` | Consulta um produto. |
+| POST | `/api/pedidos` | Cria pedido e calcula o total no servidor. |
+| GET | `/api/pedidos/{id}` | Consulta pedido e itens. |
+
+Exemplo de corpo para `POST /api/pedidos`:
+
+```json
+{ "itens": [{ "produtoId": 1, "quantidade": 2 }] }
+```
+
+São aceitas até 30 entradas, com quantidades de 1 a 99; depois do agrupamento, cada produto também deve respeitar 99 unidades. A resposta de sucesso é `201 Created`, com ID, itens e total do pedido. Valores de preço enviados pelo cliente não substituem os preços do banco.
+
+## Verificação
+
+Com Python 3 instalado e a aplicação em execução:
+
+```bash
+dotnet build back/DoceriaDivina.Api.csproj --configuration Release
+python scripts/check_api.py
+```
+
+O teste cria um pedido de demonstração e confirma a consulta persistida, os preços e a rejeição de entradas inválidas. Use um banco de desenvolvimento.
+
+Para verificar também o navegador e gerar as capturas:
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+python scripts/check_browser.py
+```
+
+No Windows com Edge instalado, pode usar `python scripts/check_browser.py --browser msedge`. Ambos os scripts aceitam `--url` para uma porta diferente.
+
+## Limites do projeto
+
+É uma demonstração acadêmica: não implementa pagamento, autenticação, área administrativa, gestão real de entregas ou estoque. O catálogo possui fallback local para visualização quando a API está indisponível; finalizar pedidos exige backend e banco. A existência de um pedido não significa pagamento aprovado.
+
+Para parar o banco mantendo seus dados:
+
+```bash
+docker compose -f database/compose.yaml down
+```
+
+Mais detalhes: [backend](back/README.md) e [banco de dados](database/README.md).
+
+Autor: [Emanuel Henrique](https://github.com/emanuelHenrique-br).

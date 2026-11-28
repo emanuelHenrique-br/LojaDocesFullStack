@@ -5,9 +5,11 @@ publica o frontend localizado em `../front`.
 
 ## Executar
 
+Os comandos abaixo partem da **raiz do repositório**, não da pasta `back/`.
+
 ```powershell
 cd database
-docker compose up -d
+docker compose up -d --wait
 
 cd ..\back
 dotnet restore

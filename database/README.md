@@ -6,12 +6,17 @@ PostgreSQL 16 executado com Docker Compose.
 
 ```powershell
 cd database
-docker compose up -d
+docker compose up -d --wait
 docker compose ps
 ```
 
 O container publica o PostgreSQL em `localhost:5432`. Em desenvolvimento, os
 valores padrão coincidem com `back/appsettings.json`.
+
+O mapeamento está restrito a `127.0.0.1`. As credenciais padrão são exemplos
+de desenvolvimento; a aplicação não deve ser exposta como loja real com essa
+configuração. Definir outra `POSTGRES_PORT` também exige ajustar a connection
+string da API para a mesma porta.
 
 Para usar outra senha, copie `.env.example` como `.env`, altere a senha e
 sobrescreva a connection string do backend pela variável:

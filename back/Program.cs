@@ -102,6 +102,9 @@ app.MapPost("/api/pedidos", async (CriarPedidoRequest request, DoceriaDbContext 
     if (request.Itens.Count > 30)
         return Results.BadRequest(new { mensagem = "O pedido excedeu o limite de itens diferentes." });
 
+    if (request.Itens.Any(item => item is null || item.ProdutoId < 1 || item.Quantidade is < 1 or > 99))
+        return Results.BadRequest(new { mensagem = "Informe produtos válidos e quantidades entre 1 e 99." });
+
     var itensAgrupados = request.Itens
         .GroupBy(item => item.ProdutoId)
         .Select(grupo => new ItemPedidoRequest(grupo.Key, grupo.Sum(item => item.Quantidade)))
@@ -115,9 +118,8 @@ app.MapPost("/api/pedidos", async (CriarPedidoRequest request, DoceriaDbContext 
         .Where(produto => ids.Contains(produto.Id) && produto.Ativo)
         .ToDictionaryAsync(produto => produto.Id);
 
-    var idInvalido = ids.FirstOrDefault(id => !produtos.ContainsKey(id));
-    if (idInvalido != 0)
-        return Results.BadRequest(new { mensagem = $"O produto {idInvalido} não existe ou está inativo." });
+    if (ids.Any(id => !produtos.ContainsKey(id)))
+        return Results.BadRequest(new { mensagem = "Um produto não existe ou está inativo." });
 
     var pedido = new Pedido
     {
