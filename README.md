@@ -2,6 +2,8 @@
 
 [![Loja CI](https://github.com/emanuelHenrique-br/LojaDocesFullStack/actions/workflows/ci.yml/badge.svg)](https://github.com/emanuelHenrique-br/LojaDocesFullStack/actions/workflows/ci.yml)
 
+**[Abrir demonstração na Vercel](https://doceria-divina-emanuel.vercel.app)** — catálogo e sacola; pedidos, pagamentos e entregas desativados.
+
 Loja virtual de confeitaria artesanal com catálogo, filtros, busca, carrinho persistido no navegador e pedidos gravados em PostgreSQL. Projeto de portfólio que demonstra a integração entre interface web, API REST e banco relacional.
 
 ## Demonstração visual
