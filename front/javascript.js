@@ -1,4 +1,6 @@
 const API_BASE_URL = "";
+const LIMITE_QUANTIDADE = 99;
+let focoAntesDoCarrinho;
 
 const produtosFallback = [
   { id: 1, nome: "Caixa de Macarons", preco: 69.9, imagemUrl: "assets/products/macarons.webp", categoria: "presentes", categoriaLabel: "Caixas & presentes", descricao: "6 unidades · sabores sortidos", selo: "para presentear" },
@@ -43,6 +45,7 @@ const elements = {
 async function iniciar() {
   renderizarFiltros();
   produtos = await carregarProdutos();
+  carrinho = carrinho.filter(item => produtos.some(produto => produto.id === item.id));
   renderizarProdutos();
   renderizarCarrinho();
   conectarEventos();
@@ -114,7 +117,11 @@ function conectarEventos() {
   document.querySelectorAll("[data-open-cart]").forEach(el => el.addEventListener("click", abrirCarrinho));
   document.querySelectorAll("[data-close-cart]").forEach(el => el.addEventListener("click", fecharCarrinho));
   elements.scrim.addEventListener("click", fecharCarrinho);
-  document.addEventListener("keydown", event => event.key === "Escape" && fecharCarrinho());
+  document.addEventListener("keydown", controlarTecladoCarrinho);
+  document.querySelector("#dismissConfirmation").addEventListener("click", () => {
+    document.querySelector("#orderConfirmation").hidden = true;
+    document.querySelector("[data-open-cart]").focus();
+  });
 
   document.querySelector(".search-toggle").addEventListener("click", () => {
     document.querySelector("#catalogo").scrollIntoView({ behavior: "smooth" });
@@ -140,7 +147,12 @@ function conectarEventos() {
 }
 
 function adicionarProduto(id) {
+  if (elements.checkout.disabled) return;
   const item = carrinho.find(produto => produto.id === id);
+  if (item?.quantidade >= LIMITE_QUANTIDADE) {
+    notificar("O limite é de 99 unidades por produto.");
+    return;
+  }
   if (item) item.quantidade += 1;
   else carrinho.push({ id, quantidade: 1 });
   salvarCarrinho();
@@ -149,8 +161,13 @@ function adicionarProduto(id) {
 }
 
 function atualizarItem(id, acao) {
+  if (elements.checkout.disabled) return;
   const item = carrinho.find(produto => produto.id === id);
   if (!item) return;
+  if (acao === "mais" && item.quantidade >= LIMITE_QUANTIDADE) {
+    notificar("O limite é de 99 unidades por produto.");
+    return;
+  }
   if (acao === "mais") item.quantidade++;
   if (acao === "menos") item.quantidade--;
   if (acao === "remover" || item.quantidade <= 0) carrinho = carrinho.filter(produto => produto.id !== id);
@@ -175,7 +192,7 @@ function renderizarCarrinho() {
         <div class="cart-item__controls">
           <button type="button" data-cart-action="menos" data-id="${item.id}" aria-label="Diminuir quantidade">−</button>
           <span>${item.quantidade}</span>
-          <button type="button" data-cart-action="mais" data-id="${item.id}" aria-label="Aumentar quantidade">+</button>
+          <button type="button" data-cart-action="mais" data-id="${item.id}" aria-label="Aumentar quantidade" ${item.quantidade >= LIMITE_QUANTIDADE ? "disabled" : ""}>+</button>
         </div>
       </div>
       <div class="cart-item__price">
@@ -187,6 +204,7 @@ function renderizarCarrinho() {
 }
 
 async function finalizarPedido() {
+  if (elements.checkout.disabled || carrinho.length === 0) return;
   const pedido = {
     itens: carrinho.map(item => ({ produtoId: item.id, quantidade: item.quantidade }))
   };
@@ -199,14 +217,23 @@ async function finalizarPedido() {
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(pedido)
     });
-    if (!resposta.ok) throw new Error("Não foi possível concluir");
+    if (!resposta.ok) {
+      const erro = await resposta.json().catch(() => null);
+      notificar(erro?.mensagem || "Não foi possível registrar o pedido. Tente novamente.");
+      return;
+    }
+    const confirmado = await resposta.json();
+    if (!confirmado.id || !Array.isArray(confirmado.itens) || !Number.isFinite(confirmado.total)) {
+      notificar("Não foi possível confirmar a resposta do pedido. Sua sacola foi preservada.");
+      return;
+    }
     carrinho = [];
     salvarCarrinho();
     renderizarCarrinho();
     fecharCarrinho();
-    notificar("Pedido recebido! Agora é só esperar a parte gostosa.");
+    mostrarConfirmacao(confirmado);
   } catch {
-    notificar("Backend ainda não conectado. O pedido está salvo na sua sacola.");
+    notificar("Não foi possível confirmar o pedido. Verifique a conexão antes de tentar novamente. Sua sacola foi preservada.");
   } finally {
     elements.checkout.disabled = false;
     elements.checkout.firstChild.textContent = "Finalizar pedido ";
@@ -214,26 +241,80 @@ async function finalizarPedido() {
 }
 
 function abrirCarrinho() {
+  if (elements.drawer.classList.contains("open")) return;
+  focoAntesDoCarrinho = document.activeElement;
+  elements.drawer.inert = false;
   elements.drawer.classList.add("open");
   elements.scrim.classList.add("open");
   elements.drawer.setAttribute("aria-hidden", "false");
   document.body.classList.add("drawer-open");
+  document.querySelectorAll("body > header, body > main, body > footer, #orderConfirmation").forEach(el => el.inert = true);
+  elements.drawer.querySelector("[data-close-cart]").focus();
 }
 
 function fecharCarrinho() {
+  if (!elements.drawer.classList.contains("open")) return;
+  document.querySelectorAll("body > header, body > main, body > footer, #orderConfirmation").forEach(el => el.inert = false);
+  if (focoAntesDoCarrinho?.isConnected) focoAntesDoCarrinho.focus();
   elements.drawer.classList.remove("open");
   elements.scrim.classList.remove("open");
   elements.drawer.setAttribute("aria-hidden", "true");
+  elements.drawer.inert = true;
   document.body.classList.remove("drawer-open");
 }
 
 function carregarCarrinho() {
-  try { return JSON.parse(localStorage.getItem("doceria-divina-carrinho")) ?? []; }
+  try {
+    const salvo = JSON.parse(localStorage.getItem("doceria-divina-carrinho"));
+    if (!Array.isArray(salvo)) return [];
+    const itens = new Map();
+    for (const item of salvo) {
+      if (!Number.isSafeInteger(item?.id) || item.id < 1 || !Number.isSafeInteger(item.quantidade) || item.quantidade < 1) continue;
+      itens.set(item.id, Math.min(LIMITE_QUANTIDADE, (itens.get(item.id) || 0) + item.quantidade));
+    }
+    return [...itens].map(([id, quantidade]) => ({ id, quantidade }));
+  }
   catch { return []; }
 }
 
 function salvarCarrinho() {
-  localStorage.setItem("doceria-divina-carrinho", JSON.stringify(carrinho));
+  try { localStorage.setItem("doceria-divina-carrinho", JSON.stringify(carrinho)); }
+  catch { notificar("O navegador não permitiu salvar a sacola. Ela será mantida nesta página."); }
+}
+
+function controlarTecladoCarrinho(event) {
+  if (!elements.drawer.classList.contains("open")) return;
+  if (event.key === "Escape") {
+    event.preventDefault();
+    fecharCarrinho();
+  }
+  if (event.key !== "Tab") return;
+  const controles = [...elements.drawer.querySelectorAll("button:not(:disabled), [href], input:not(:disabled), [tabindex='0']")]
+    .filter(el => el.getClientRects().length > 0);
+  const primeiro = controles[0];
+  const ultimo = controles[controles.length - 1];
+  if (event.shiftKey && (document.activeElement === primeiro || !controles.includes(document.activeElement))) {
+    event.preventDefault();
+    ultimo?.focus();
+  } else if (!event.shiftKey && (document.activeElement === ultimo || !controles.includes(document.activeElement))) {
+    event.preventDefault();
+    primeiro?.focus();
+  }
+}
+
+function mostrarConfirmacao(pedido) {
+  document.querySelector("#orderNumber").textContent = pedido.id;
+  document.querySelector("#orderTotal").textContent = dinheiro.format(pedido.total);
+  const itens = pedido.itens.map(item => {
+    const linha = document.createElement("li");
+    linha.textContent = `${item.quantidade} × ${item.nome} — ${dinheiro.format(item.subtotal)}`;
+    return linha;
+  });
+  document.querySelector("#orderItems").replaceChildren(...itens);
+  const confirmacao = document.querySelector("#orderConfirmation");
+  confirmacao.hidden = false;
+  confirmacao.focus();
+  confirmacao.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 let toastTimer;

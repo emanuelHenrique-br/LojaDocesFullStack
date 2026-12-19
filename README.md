@@ -1,5 +1,7 @@
 # Doceria Divina — loja full-stack
 
+[![Loja CI](https://github.com/emanuelHenrique-br/LojaDocesFullStack/actions/workflows/ci.yml/badge.svg)](https://github.com/emanuelHenrique-br/LojaDocesFullStack/actions/workflows/ci.yml)
+
 Loja virtual de confeitaria artesanal com catálogo, filtros, busca, carrinho persistido no navegador e pedidos gravados em PostgreSQL. Projeto de portfólio que demonstra a integração entre interface web, API REST e banco relacional.
 
 ## Demonstração visual
@@ -12,6 +14,8 @@ Loja virtual de confeitaria artesanal com catálogo, filtros, busca, carrinho pe
 
 - Catálogo com busca e filtro por categoria.
 - Carrinho com alteração de quantidades e persistência em `localStorage`.
+- Limite de 99 unidades por produto e navegação do carrinho por teclado, com retorno do foco ao fechar.
+- Confirmação com número, itens e total retornados pelo servidor; sacola preservada em caso de falha.
 - Consulta de produtos e criação/consulta de pedidos pela API.
 - Preços calculados no servidor a partir dos produtos cadastrados.
 - Validação de IDs, quantidades e produtos inexistentes; agrupamento dos itens repetidos.
@@ -91,6 +95,16 @@ python scripts/check_browser.py
 ```
 
 No Windows com Edge instalado, pode usar `python scripts/check_browser.py --browser msedge`. Ambos os scripts aceitam `--url` para uma porta diferente.
+
+Para testar os estados do frontend sem banco ou API, com Playwright instalado:
+
+```bash
+python scripts/test_frontend.py
+```
+
+Esses testes usam respostas de API simuladas para verificar erros, limite de quantidade, persistência e foco do teclado. O fluxo real com PostgreSQL continua sendo verificado separadamente por `check_api.py` e `check_browser.py`. As capturas aguardam o carregamento de todas as imagens, inclusive as que usam carregamento sob demanda.
+
+O GitHub Actions executa build, API, navegador e testes do frontend em pushes e pull requests, com PostgreSQL temporário. As capturas e o log da API ficam disponíveis como artefatos da execução.
 
 ## Limites do projeto
 

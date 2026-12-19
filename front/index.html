@@ -119,7 +119,7 @@
   </footer>
 
   <div class="scrim" id="scrim"></div>
-  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true" aria-labelledby="cartTitle">
+  <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="cartTitle" tabindex="-1" inert>
     <div class="cart-drawer__header">
       <div><p class="eyebrow">Sua seleção</p><h2 id="cartTitle">Sacola</h2></div>
       <button class="close-button" type="button" data-close-cart aria-label="Fechar carrinho">×</button>
@@ -137,6 +137,15 @@
       <button class="button button--primary checkout-button" id="checkoutButton" type="button">Finalizar pedido <span>→</span></button>
     </div>
   </aside>
+
+  <section class="order-confirmation" id="orderConfirmation" aria-labelledby="orderTitle" tabindex="-1" hidden>
+    <h2 id="orderTitle">Pedido registrado</h2>
+    <p>Número: <strong id="orderNumber"></strong></p>
+    <ul id="orderItems"></ul>
+    <p>Total confirmado: <strong id="orderTotal"></strong></p>
+    <p>Esta é uma demonstração de portfólio. Não há pagamento ou entrega real.</p>
+    <button class="text-button" id="dismissConfirmation" type="button">Continuar no catálogo</button>
+  </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>

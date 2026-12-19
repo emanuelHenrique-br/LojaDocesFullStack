@@ -168,6 +168,10 @@ footer p { text-align: center; }
 .cart-summary > div strong { font-family: var(--serif); font-size: 20px; }
 .cart-summary small { display: block; margin: 5px 0 18px; color: var(--muted); font-size: 9px; }
 .checkout-button { width: 100%; }
+.order-confirmation { margin: 30px clamp(20px, 7vw, 110px); padding: 30px; border: 1px solid var(--line); background: var(--cream); overflow-wrap: anywhere; }
+.order-confirmation h2 { color: var(--wine-dark); font-family: var(--serif); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--wine); outline-offset: 4px; }
 .toast { max-width: min(360px, calc(100% - 30px)); padding: 13px 18px; position: fixed; left: 50%; bottom: 25px; z-index: 80; border-radius: 3px; color: white; background: var(--wine-dark); font-size: 11px; transform: translate(-50%, 30px); opacity: 0; pointer-events: none; transition: .3s; box-shadow: var(--shadow); }
 .toast.show { transform: translate(-50%, 0); opacity: 1; }
 
