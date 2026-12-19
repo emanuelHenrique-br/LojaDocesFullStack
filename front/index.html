@@ -8,11 +8,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="style.css">
   <script src="site-config.js" defer></script>
   <script src="javascript.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Ir para o conteúdo</a>
   <div class="demo-notice" id="demoNotice" hidden>
     Demonstração de portfólio: explore o catálogo e a sacola. Pedidos, pagamentos e entregas estão desativados.
   </div>
@@ -38,7 +40,7 @@
       <button class="icon-button search-toggle" type="button" aria-label="Abrir busca">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
       </button>
-      <button class="cart-button" type="button" data-open-cart aria-label="Abrir carrinho">
+      <button class="cart-button" type="button" data-open-cart aria-label="Abrir sacola" aria-controls="cartDrawer" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"></path><path d="M9 9V6a3 3 0 0 1 6 0v3"></path></svg>
         <span>Sacola</span>
         <strong id="cartCount">0</strong>
@@ -46,7 +48,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main" tabindex="-1">
     <section class="hero">
       <div class="hero__copy">
         <p class="eyebrow">Confeitaria artesanal · desde 2018</p>
@@ -58,13 +60,13 @@
         </div>
         <div class="hero__proof">
           <div class="avatars" aria-hidden="true"><span>MA</span><span>CL</span><span>JP</span></div>
-          <div><strong>4,9 <span class="stars">★★★★★</span></strong><small>mais de 2 mil clientes apaixonados</small></div>
+          <div><strong>4,9 <span class="stars" aria-hidden="true">★★★★★</span><span class="visually-hidden"> de 5 estrelas</span></strong><small>Avaliação ilustrativa da marca</small></div>
         </div>
       </div>
 
       <div class="hero__visual">
         <div class="hero__photo">
-          <img src="assets/products/copo-morango.webp" alt="Copo da felicidade com morangos frescos, creme e brownie">
+          <img src="assets/products/copo-morango.webp" alt="Copo da felicidade com morangos frescos, creme e brownie" width="800" height="824" fetchpriority="high">
         </div>
         <div class="floating-note">
           <span>queridinho da casa</span>
@@ -88,15 +90,23 @@
       </div>
 
       <div class="catalog__toolbar">
-        <div class="filters" id="filters" aria-label="Filtrar produtos"></div>
-        <label class="search">
+        <div class="filters" id="filters" role="group" aria-label="Filtrar produtos por categoria"></div>
+        <label class="search" for="searchInput">
+          <span class="visually-hidden">Buscar doces pelo nome ou descrição</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
-          <input id="searchInput" type="search" placeholder="Busque sua vontade..." autocomplete="off">
+          <input id="searchInput" name="busca" type="search" placeholder="Ex.: brigadeiro, morango…" autocomplete="off" disabled>
         </label>
       </div>
 
-      <div class="product-grid" id="productGrid" aria-live="polite"></div>
-      <p class="empty-state" id="emptyState" hidden>Nenhuma delícia encontrada. Tente outro sabor.</p>
+      <p class="catalog-count" id="productCount" role="status" aria-live="polite">Preparando o catálogo…</p>
+      <p class="catalog-loading" id="catalogLoading">Carregando doces e preços…</p>
+      <div class="product-grid" id="productGrid" aria-busy="true"></div>
+      <div class="empty-state" id="emptyState" hidden>
+        <span class="empty-state__icon" aria-hidden="true">⌕</span>
+        <h3>Nenhum doce encontrado</h3>
+        <p>Experimente outro sabor ou volte ao catálogo completo.</p>
+        <button class="button button--secondary" id="resetFilters" type="button">Limpar busca e filtros</button>
+      </div>
     </section>
 
     <section class="story" id="historia">
@@ -125,19 +135,20 @@
   <div class="scrim" id="scrim"></div>
   <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="cartTitle" tabindex="-1" inert>
     <div class="cart-drawer__header">
-      <div><p class="eyebrow">Sua seleção</p><h2 id="cartTitle">Sacola</h2></div>
+      <div><p class="eyebrow">Um momento para você</p><h2 id="cartTitle">Sua sacola</h2><p class="cart-selection" id="cartSelection">Escolha seu primeiro doce</p></div>
       <button class="close-button" type="button" data-close-cart aria-label="Fechar carrinho">×</button>
     </div>
     <div class="cart-items" id="cartItems"></div>
     <div class="cart-empty" id="cartEmpty">
-      <span>♡</span>
-      <h3>Sua sacola está esperando.</h3>
-      <p>Escolha uma delícia para começar.</p>
-      <button class="text-button" type="button" data-close-cart>Voltar ao cardápio</button>
+      <span class="cart-empty__icon" aria-hidden="true">♡</span>
+      <h3>Um doce começo.</h3>
+      <p>Sua sacola ainda está vazia. Encontre um favorito no catálogo e traga para cá.</p>
+      <button class="button button--primary" type="button" data-close-cart>Voltar ao cardápio</button>
     </div>
     <div class="cart-summary" id="cartSummary" hidden>
       <div><span>Subtotal</span><strong id="cartSubtotal">R$ 0,00</strong></div>
       <small id="checkoutNote">Entrega calculada na próxima etapa</small>
+      <p class="checkout-error" id="checkoutError" role="alert" hidden></p>
       <button class="button button--primary checkout-button" id="checkoutButton" type="button">Finalizar pedido <span>→</span></button>
     </div>
   </aside>
@@ -151,6 +162,10 @@
     <button class="text-button" id="dismissConfirmation" type="button">Continuar no catálogo</button>
   </section>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast">
+    <span class="toast__icon" aria-hidden="true">✓</span>
+    <span id="toastMessage" role="status" aria-live="polite" aria-atomic="true"></span>
+    <button class="toast__close" id="dismissToast" type="button" aria-label="Fechar aviso" tabindex="-1">×</button>
+  </div>
 </body>
 </html>

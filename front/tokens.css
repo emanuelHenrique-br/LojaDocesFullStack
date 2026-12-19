@@ -1,0 +1,85 @@
+/* Elegant Luxury (tweakcn), adapted to Doceria Divina's existing identity.
+   Primitive values stay here; components consume semantic tokens only. */
+:root {
+  color-scheme: light;
+  --cream-50: #fffdf9;
+  --cream-100: #faf4eb;
+  --cream-200: #f1e5d7;
+  --cream-300: #ddc9b5;
+  --cocoa-500: #8c796a;
+  --cocoa-600: #756154;
+  --cocoa-700: #5e4b40;
+  --cocoa-900: #30221c;
+  --berry-100: #f7e7eb;
+  --berry-700: #76273c;
+  --berry-800: #641d30;
+  --berry-950: #421421;
+  --caramel-200: #f2d8ae;
+  --caramel-700: #8c5b26;
+  --leaf-100: #e9f1e8;
+  --leaf-700: #2b5b3e;
+
+  --background: var(--cream-50);
+  --surface: var(--cream-50);
+  --surface-soft: var(--cream-100);
+  --surface-muted: var(--cream-200);
+  --foreground: var(--cocoa-900);
+  --text-secondary: var(--cocoa-700);
+  --text-muted: var(--cocoa-600);
+  --accent: var(--berry-700);
+  --accent-hover: var(--berry-800);
+  --accent-strong: var(--berry-950);
+  --accent-soft: var(--berry-100);
+  --accent-foreground: var(--cream-50);
+  --highlight: var(--caramel-200);
+  --highlight-foreground: var(--caramel-700);
+  --success: var(--leaf-700);
+  --success-soft: var(--leaf-100);
+  --border: var(--cream-300);
+  --input-border: var(--cocoa-500);
+  --focus-ring: var(--berry-700);
+  --image-outline: rgb(0 0 0 / .1);
+  --overlay: rgb(35 18 23 / .48);
+
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-display: "Playfair Display", Georgia, serif;
+  --text-caption: .75rem;
+  --text-small: .875rem;
+  --text-body: 1rem;
+  --text-lead: 1.125rem;
+  --text-title: 1.375rem;
+  --text-section: clamp(2rem, 3.7vw, 3.25rem);
+  --text-hero: clamp(3rem, 5.3vw, 4.75rem);
+  --leading-body: 1.6;
+  --leading-heading: 1.2;
+
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --radius-sm: .625rem;
+  --radius: .75rem;
+  --radius-card: calc(var(--radius-sm) + var(--space-3) + 1px);
+  --radius-lg: 1.5rem;
+  --radius-pill: 999px;
+  --shadow-sm: 0 2px 4px rgb(48 34 28 / .03), 0 8px 24px rgb(48 34 28 / .05);
+  --shadow-lg: 0 4px 12px rgb(48 34 28 / .04), 0 24px 64px rgb(48 34 28 / .1);
+  --shadow-drawer: -12px 0 64px rgb(48 34 28 / .16);
+  --content-width: 1240px;
+  --gutter: clamp(1.25rem, 5.5vw, 5rem);
+  --page-inline: max(var(--gutter), calc((100% - var(--content-width)) / 2));
+  --header-height: 88px;
+  --ease-out: cubic-bezier(.2, 0, 0, 1);
+  --duration-press: 150ms;
+  --duration-feedback: 200ms;
+  --duration-enter: 400ms;
+  --duration-exit: 220ms;
+}

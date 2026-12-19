@@ -104,7 +104,7 @@ class FrontendTest(unittest.TestCase):
             status=400, json={'mensagem': 'Produto indisponível.'}))
         self.prepare_checkout()
         self.page.locator('#checkoutButton').click()
-        expect(self.page.locator('#toast')).to_have_text('Produto indisponível.')
+        expect(self.page.locator('#toastMessage')).to_have_text('Produto indisponível.')
         expect(self.page.locator('#cartCount')).to_have_text('1')
         expect(self.page.locator('#checkoutButton')).to_be_enabled()
 
@@ -139,6 +139,72 @@ class FrontendTest(unittest.TestCase):
         self.page.locator('#checkoutButton').click()
         expect(self.page.locator('#toast')).to_contain_text('Sua sacola foi preservada')
         expect(self.page.locator('#cartCount')).to_have_text('1')
+
+    def test_filters_keep_focus_and_empty_state_recovers(self):
+        self.open_page()
+        filtro = self.page.locator('[data-filter="trufas"]')
+        filtro.focus()
+        self.page.keyboard.press('Space')
+        expect(self.page.locator('[data-filter="trufas"]')).to_be_focused()
+        expect(self.page.locator('[data-filter="trufas"]')).to_have_attribute('aria-pressed', 'true')
+        expect(self.page.locator('#emptyState')).to_be_visible()
+        self.page.locator('#resetFilters').click()
+        expect(self.page.locator('#productGrid article')).to_have_count(1)
+        expect(self.page.locator('#searchInput')).to_be_focused()
+
+    def test_cart_updates_keep_keyboard_focus_and_totals(self):
+        self.prepare_checkout()
+        self.page.locator('[data-cart-action="mais"]').click()
+        expect(self.page.locator('[data-cart-action="mais"]')).to_be_focused()
+        expect(self.page.locator('#cartSubtotal')).to_contain_text('20,00')
+        self.page.locator('[data-cart-action="menos"]').click()
+        expect(self.page.locator('[data-cart-action="menos"]')).to_be_focused()
+        expect(self.page.locator('#cartSubtotal')).to_contain_text('10,00')
+        self.page.locator('[data-cart-action="remover"]').click()
+        expect(self.page.get_by_role('button', name='Voltar ao cardápio')).to_be_focused()
+        expect(self.page.locator('#cartSummary')).to_be_hidden()
+
+    def test_request_loading_blocks_duplicate_changes(self):
+        pending = []
+        self.page.route('**/api/pedidos', lambda route: pending.append(route))
+        self.prepare_checkout()
+        self.page.locator('#checkoutButton').click()
+        expect(self.page.locator('#checkoutButton')).to_be_disabled()
+        expect(self.page.locator('#checkoutButton')).to_have_attribute('aria-busy', 'true')
+        expect(self.page.locator('[data-cart-action="mais"]')).to_be_disabled()
+        expect(self.page.locator('[data-add]')).to_be_disabled()
+        self.assertEqual(len(pending), 1)
+        pending[0].fulfill(status=400, json={'mensagem': 'Tente novamente.'})
+        expect(self.page.locator('#checkoutButton')).to_be_enabled()
+        expect(self.page.locator('[data-cart-action="mais"]')).to_be_enabled()
+        expect(self.page.locator('#cartCount')).to_have_text('1')
+
+    def test_errors_remain_visible_and_can_be_dismissed(self):
+        self.page.clock.install()
+        self.page.route('**/api/pedidos', lambda route: route.fulfill(
+            status=400, json={'mensagem': 'Produto indisponível.'}))
+        self.prepare_checkout()
+        self.page.locator('#checkoutButton').click()
+        expect(self.page.locator('#checkoutError')).to_have_text('Produto indisponível.')
+        self.page.clock.fast_forward(10_000)
+        expect(self.page.locator('#checkoutError')).to_be_visible()
+        expect(self.page.locator('#toast')).to_have_class('toast show')
+        self.page.keyboard.press('Escape')
+        self.page.locator('#dismissToast').click()
+        expect(self.page.locator('[data-open-cart]')).to_be_focused()
+
+    def test_catalog_loading_is_announced(self):
+        pending = []
+        self.page.unroute('**/api/produtos')
+        self.page.route('**/api/produtos', lambda route: pending.append(route))
+        self.page.goto(self.base)
+        expect(self.page.locator('#productGrid')).to_have_attribute('aria-busy', 'true')
+        expect(self.page.locator('#catalogLoading')).to_be_visible()
+        expect(self.page.locator('#searchInput')).to_be_disabled()
+        pending[0].fulfill(json=[PRODUCT])
+        expect(self.page.locator('#productGrid article')).to_have_count(1)
+        expect(self.page.locator('#catalogLoading')).to_be_hidden()
+        expect(self.page.locator('#searchInput')).to_be_enabled()
 
 
 if __name__ == '__main__':

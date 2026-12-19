@@ -10,7 +10,21 @@ Loja virtual de confeitaria artesanal com catálogo, filtros, busca, carrinho pe
 
 ![Catálogo da Doceria Divina em desktop](docs/preview-desktop.png)
 
-[Ver a captura em celular](docs/preview-mobile.png). As capturas mostram a aplicação local com API e banco ativos.
+[Ver a captura em celular](docs/preview-mobile.png) · [Ver a sacola](docs/preview-cart.png). As capturas versionadas mostram a demonstração estática com o visual atual.
+
+## Interface e design system
+
+Paleta creme, vinho e caramelo, tipografia Playfair Display/DM Sans e tokens semânticos em `front/tokens.css`. Cards, botões, busca e sacola compartilham espaçamentos, raios e estados. A interface inclui foco visível, controles de toque de 44 px, feedback de adição e suporte a movimento reduzido.
+
+Detalhes: [design system](docs/design-system.md) e [revisão da interface](docs/interface-review.md).
+
+```bash
+npm ci --prefix scripts --ignore-scripts
+node scripts/build_frontend.mjs
+python scripts/check_interface.py
+```
+
+O último comando verifica seis larguras de tela, a sacola, os estados vazios, movimento e acessibilidade com axe-core. Para atualizar as capturas, acrescente `--capture`; no Windows com Edge, `--browser msedge`.
 
 ## Frontend na Vercel
 

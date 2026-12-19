@@ -3,6 +3,8 @@ const MODO_DEMONSTRACAO = window.DOCERIA_CONFIG?.demonstracao === true;
 const LIMITE_QUANTIDADE = 99;
 let focoAntesDoCarrinho;
 let enviandoPedido = false;
+const reduzirMovimento = window.matchMedia("(prefers-reduced-motion: reduce)");
+const feedbackTimers = new WeakMap();
 
 const produtosFallback = [
   { id: 1, nome: "Caixa de Macarons", preco: 69.9, imagemUrl: "assets/products/macarons.webp", categoria: "presentes", categoriaLabel: "Caixas & presentes", descricao: "6 unidades · sabores sortidos", selo: "para presentear" },
@@ -49,14 +51,22 @@ async function iniciar() {
     document.querySelector("#demoNotice").hidden = false;
     document.querySelector("#checkoutNote").textContent = "A sacola é demonstrativa. Nenhum pedido será enviado.";
     elements.checkout.disabled = true;
-    elements.checkout.firstChild.textContent = "Pedidos indisponíveis na demonstração ";
+    elements.checkout.firstChild.textContent = "Demonstração · sem pedidos ";
   }
   renderizarFiltros();
   produtos = await carregarProdutos();
+  elements.grid.setAttribute("aria-busy", "false");
+  document.querySelector("#catalogLoading").hidden = true;
+  elements.search.disabled = false;
+  renderizarFiltros();
   carrinho = carrinho.filter(item => produtos.some(produto => produto.id === item.id));
   renderizarProdutos();
   renderizarCarrinho();
   conectarEventos();
+  const header = document.querySelector(".header");
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty("--sticky-offset", `${Math.ceil(header.getBoundingClientRect().height)}px`);
+  }).observe(header);
 }
 
 async function carregarProdutos() {
@@ -72,9 +82,12 @@ async function carregarProdutos() {
 }
 
 function renderizarFiltros() {
+  const focoAnterior = document.activeElement?.dataset.filter;
+  const carregando = elements.grid.getAttribute("aria-busy") === "true";
   elements.filters.innerHTML = categorias.map(([valor, label]) =>
-    `<button class="filter ${valor === filtroAtual ? "active" : ""}" type="button" data-filter="${valor}">${label}</button>`
+    `<button class="filter ${valor === filtroAtual ? "active" : ""}" type="button" data-filter="${valor}" aria-pressed="${valor === filtroAtual}" ${carregando ? "disabled" : ""}>${label}</button>`
   ).join("");
+  if (focoAnterior) elements.filters.querySelector(`[data-filter="${focoAnterior}"]`)?.focus({ preventScroll: true });
 }
 
 function renderizarProdutos() {
@@ -84,24 +97,27 @@ function renderizarProdutos() {
     return correspondeCategoria && texto.includes(termoBusca);
   });
 
-  elements.grid.innerHTML = lista.map((produto, index) => `
-    <article class="product-card" style="animation-delay:${index * 45}ms">
+  elements.grid.innerHTML = lista.map(produto => `
+    <article class="product-card" aria-labelledby="product-title-${produto.id}">
       <div class="product-card__image">
         <img src="${produto.imagemUrl}" alt="${produto.nome}" loading="lazy">
         ${produto.selo ? `<span class="product-card__badge">${produto.selo}</span>` : ""}
-        <button class="quick-add" type="button" data-add="${produto.id}" aria-label="Adicionar ${produto.nome} à sacola">+</button>
       </div>
       <div class="product-card__meta">
         <span class="product-card__category">${produto.categoriaLabel ?? produto.categoria}</span>
-        <div class="product-card__title-row">
-          <h3>${produto.nome}</h3>
-          <span class="product-card__price">${dinheiro.format(produto.preco)}</span>
-        </div>
+        <h3 id="product-title-${produto.id}">${produto.nome}</h3>
         <p class="product-card__description">${produto.descricao ?? ""}</p>
+        <span class="product-card__price">${dinheiro.format(produto.preco)}</span>
       </div>
+      <button class="quick-add" type="button" data-add="${produto.id}" aria-label="Adicionar à sacola: ${produto.nome}" ${enviandoPedido ? "disabled" : ""}>
+        <span class="add-icon" aria-hidden="true">+</span><span class="add-label">Adicionar à sacola</span>
+      </button>
     </article>
   `).join("");
   elements.empty.hidden = lista.length > 0;
+  document.querySelector("#productCount").textContent = lista.length === 1
+    ? "1 doce para o seu momento"
+    : `${lista.length} doces para o seu momento`;
 }
 
 function conectarEventos() {
@@ -120,21 +136,30 @@ function conectarEventos() {
 
   elements.grid.addEventListener("click", event => {
     const botao = event.target.closest("[data-add]");
-    if (botao) adicionarProduto(Number(botao.dataset.add));
+    if (botao) adicionarProduto(Number(botao.dataset.add), botao);
   });
 
   document.querySelectorAll("[data-open-cart]").forEach(el => el.addEventListener("click", abrirCarrinho));
   document.querySelectorAll("[data-close-cart]").forEach(el => el.addEventListener("click", fecharCarrinho));
   elements.scrim.addEventListener("click", fecharCarrinho);
   document.addEventListener("keydown", controlarTecladoCarrinho);
+  document.querySelector("#dismissToast").addEventListener("click", fecharAviso);
+  document.querySelector("#resetFilters").addEventListener("click", () => {
+    filtroAtual = "todos";
+    termoBusca = "";
+    elements.search.value = "";
+    renderizarFiltros();
+    renderizarProdutos();
+    elements.search.focus({ preventScroll: true });
+  });
   document.querySelector("#dismissConfirmation").addEventListener("click", () => {
     document.querySelector("#orderConfirmation").hidden = true;
     document.querySelector("[data-open-cart]").focus();
   });
 
   document.querySelector(".search-toggle").addEventListener("click", () => {
-    document.querySelector("#catalogo").scrollIntoView({ behavior: "smooth" });
-    setTimeout(() => elements.search.focus(), 450);
+    rolarAte(document.querySelector("#catalogo"));
+    elements.search.focus({ preventScroll: true });
   });
 
   document.querySelectorAll("[data-filter-shortcut]").forEach(botao => {
@@ -142,7 +167,7 @@ function conectarEventos() {
       filtroAtual = botao.dataset.filterShortcut;
       renderizarFiltros();
       renderizarProdutos();
-      document.querySelector("#catalogo").scrollIntoView({ behavior: "smooth" });
+      rolarAte(document.querySelector("#catalogo"));
     });
   });
 
@@ -155,7 +180,7 @@ function conectarEventos() {
   elements.checkout.addEventListener("click", finalizarPedido);
 }
 
-function adicionarProduto(id) {
+function adicionarProduto(id, botao) {
   if (enviandoPedido) return;
   const item = carrinho.find(produto => produto.id === id);
   if (item?.quantidade >= LIMITE_QUANTIDADE) {
@@ -166,7 +191,9 @@ function adicionarProduto(id) {
   else carrinho.push({ id, quantidade: 1 });
   salvarCarrinho();
   renderizarCarrinho();
-  notificar("Delícia adicionada à sua sacola.");
+  const produto = produtos.find(produto => produto.id === id);
+  notificar(`${produto.nome} na sua sacola.`, "success");
+  mostrarFeedbackAdicao(botao, produto);
 }
 
 function atualizarItem(id, acao) {
@@ -185,31 +212,44 @@ function atualizarItem(id, acao) {
 }
 
 function renderizarCarrinho() {
+  const controleFocado = elements.cartItems.contains(document.activeElement) ? {
+    id: document.activeElement.dataset.id,
+    acao: document.activeElement.dataset.cartAction
+  } : null;
   const itensCompletos = carrinho.map(item => ({ ...produtos.find(p => p.id === item.id), quantidade: item.quantidade })).filter(item => item.id);
   const totalItens = itensCompletos.reduce((soma, item) => soma + item.quantidade, 0);
   const subtotal = itensCompletos.reduce((soma, item) => soma + item.preco * item.quantidade, 0);
 
   elements.cartCount.textContent = totalItens;
+  document.querySelector("#cartSelection").textContent = totalItens === 0 ? "Escolha seu primeiro doce"
+    : totalItens === 1 ? "1 item selecionado" : `${totalItens} itens selecionados`;
+  document.querySelector("[data-open-cart]").setAttribute("aria-label", `Abrir sacola, ${totalItens} ${totalItens === 1 ? "item" : "itens"}`);
   elements.cartEmpty.hidden = itensCompletos.length > 0;
   elements.cartSummary.hidden = itensCompletos.length === 0;
   elements.cartSubtotal.textContent = dinheiro.format(subtotal);
   elements.cartItems.innerHTML = itensCompletos.map(item => `
     <div class="cart-item">
       <img src="${item.imagemUrl}" alt="">
-      <div>
+      <div class="cart-item__content">
         <h3>${item.nome}</h3>
-        <div class="cart-item__controls">
-          <button type="button" data-cart-action="menos" data-id="${item.id}" aria-label="Diminuir quantidade">−</button>
-          <span>${item.quantidade}</span>
-          <button type="button" data-cart-action="mais" data-id="${item.id}" aria-label="Aumentar quantidade" ${item.quantidade >= LIMITE_QUANTIDADE ? "disabled" : ""}>+</button>
-        </div>
+        <span class="cart-item__price">${dinheiro.format(item.preco * item.quantidade)}</span>
       </div>
-      <div class="cart-item__price">
-        ${dinheiro.format(item.preco * item.quantidade)}
-        <button class="cart-item__remove" type="button" data-cart-action="remover" data-id="${item.id}">remover</button>
+      <div class="cart-item__bottom">
+        <div class="cart-item__controls" role="group" aria-label="Quantidade de ${item.nome}">
+          <button type="button" data-cart-action="menos" data-id="${item.id}" aria-label="Diminuir quantidade de ${item.nome}" ${enviandoPedido ? "disabled" : ""}>−</button>
+          <span>${item.quantidade}</span>
+          <button type="button" data-cart-action="mais" data-id="${item.id}" aria-label="Aumentar quantidade de ${item.nome}" ${enviandoPedido || item.quantidade >= LIMITE_QUANTIDADE ? "disabled" : ""}>+</button>
+        </div>
+        <button class="cart-item__remove" type="button" data-cart-action="remover" data-id="${item.id}" aria-label="Remover ${item.nome} da sacola" ${enviandoPedido ? "disabled" : ""}>Remover</button>
       </div>
     </div>
   `).join("");
+  if (controleFocado?.id) {
+    const mesmoControle = elements.cartItems.querySelector(`[data-id="${controleFocado.id}"][data-cart-action="${controleFocado.acao}"]`);
+    const destino = mesmoControle && !mesmoControle.disabled ? mesmoControle
+      : elements.cartItems.querySelector("button:not(:disabled)") || elements.cartEmpty.querySelector("button");
+    destino?.focus({ preventScroll: true });
+  }
 }
 
 async function finalizarPedido() {
@@ -218,7 +258,10 @@ async function finalizarPedido() {
     itens: carrinho.map(item => ({ produtoId: item.id, quantidade: item.quantidade }))
   };
   enviandoPedido = true;
+  document.querySelector("#checkoutError").hidden = true;
   elements.checkout.disabled = true;
+  elements.checkout.setAttribute("aria-busy", "true");
+  document.querySelectorAll("[data-add], [data-cart-action]").forEach(botao => botao.disabled = true);
   elements.checkout.firstChild.textContent = "Enviando pedido ";
 
   try {
@@ -229,12 +272,12 @@ async function finalizarPedido() {
     });
     if (!resposta.ok) {
       const erro = await resposta.json().catch(() => null);
-      notificar(erro?.mensagem || "Não foi possível registrar o pedido. Tente novamente.");
+      notificar(erro?.mensagem || "Não foi possível registrar o pedido. Tente novamente.", "error");
       return;
     }
     const confirmado = await resposta.json();
     if (!confirmado.id || !Array.isArray(confirmado.itens) || !Number.isFinite(confirmado.total)) {
-      notificar("Não foi possível confirmar a resposta do pedido. Sua sacola foi preservada.");
+      notificar("Não foi possível confirmar a resposta do pedido. Sua sacola foi preservada.", "error");
       return;
     }
     carrinho = [];
@@ -243,33 +286,41 @@ async function finalizarPedido() {
     fecharCarrinho();
     mostrarConfirmacao(confirmado);
   } catch {
-    notificar("Não foi possível confirmar o pedido. Verifique a conexão antes de tentar novamente. Sua sacola foi preservada.");
+    notificar("Não foi possível confirmar o pedido. Verifique a conexão antes de tentar novamente. Sua sacola foi preservada.", "error");
   } finally {
     enviandoPedido = false;
     elements.checkout.disabled = false;
+    elements.checkout.setAttribute("aria-busy", "false");
     elements.checkout.firstChild.textContent = "Finalizar pedido ";
+    document.querySelectorAll("[data-add], [data-cart-action]").forEach(botao => {
+      const item = carrinho.find(item => item.id === Number(botao.dataset.id));
+      botao.disabled = botao.dataset.cartAction === "mais" && item?.quantidade >= LIMITE_QUANTIDADE;
+    });
   }
 }
 
 function abrirCarrinho() {
   if (elements.drawer.classList.contains("open")) return;
+  if (elements.toast.dataset.kind === "success") fecharAviso();
   focoAntesDoCarrinho = document.activeElement;
   elements.drawer.inert = false;
   elements.drawer.classList.add("open");
   elements.scrim.classList.add("open");
   elements.drawer.setAttribute("aria-hidden", "false");
+  document.querySelector("[data-open-cart]").setAttribute("aria-expanded", "true");
   document.body.classList.add("drawer-open");
-  document.querySelectorAll("body > header, body > main, body > footer, #orderConfirmation").forEach(el => el.inert = true);
+  document.querySelectorAll("body > header, body > main, body > footer, body > .skip-link, #orderConfirmation").forEach(el => el.inert = true);
   elements.drawer.querySelector("[data-close-cart]").focus();
 }
 
 function fecharCarrinho() {
   if (!elements.drawer.classList.contains("open")) return;
-  document.querySelectorAll("body > header, body > main, body > footer, #orderConfirmation").forEach(el => el.inert = false);
+  document.querySelectorAll("body > header, body > main, body > footer, body > .skip-link, #orderConfirmation").forEach(el => el.inert = false);
   if (focoAntesDoCarrinho?.isConnected) focoAntesDoCarrinho.focus();
   elements.drawer.classList.remove("open");
   elements.scrim.classList.remove("open");
   elements.drawer.setAttribute("aria-hidden", "true");
+  document.querySelector("[data-open-cart]").setAttribute("aria-expanded", "false");
   elements.drawer.inert = true;
   document.body.classList.remove("drawer-open");
 }
@@ -325,15 +376,62 @@ function mostrarConfirmacao(pedido) {
   const confirmacao = document.querySelector("#orderConfirmation");
   confirmacao.hidden = false;
   confirmacao.focus();
-  confirmacao.scrollIntoView({ behavior: "smooth", block: "center" });
+  rolarAte(confirmacao, "center");
+}
+
+function rolarAte(elemento, block = "start") {
+  elemento.scrollIntoView({ behavior: reduzirMovimento.matches ? "instant" : "smooth", block });
+}
+
+function mostrarFeedbackAdicao(botao, produto) {
+  if (botao) {
+    clearTimeout(feedbackTimers.get(botao));
+    botao.dataset.feedback = "added";
+    botao.querySelector(".add-label").textContent = "Adicionado";
+    botao.querySelector(".add-icon").textContent = "✓";
+    botao.setAttribute("aria-label", `Adicionado à sacola: ${produto.nome}`);
+    feedbackTimers.set(botao, setTimeout(() => {
+      if (!botao.isConnected) return;
+      delete botao.dataset.feedback;
+      botao.querySelector(".add-label").textContent = "Adicionar à sacola";
+      botao.querySelector(".add-icon").textContent = "+";
+      botao.setAttribute("aria-label", `Adicionar à sacola: ${produto.nome}`);
+    }, 1400));
+  }
+  if (!reduzirMovimento.matches) {
+    const icone = document.querySelector(".cart-button svg");
+    icone.getAnimations().forEach(animacao => animacao.cancel());
+    icone.animate([{ transform: "translateY(0)" }, { transform: "translateY(-3px)" }, { transform: "translateY(0)" }], {
+      duration: 250, easing: "cubic-bezier(.2, 0, 0, 1)"
+    });
+  }
 }
 
 let toastTimer;
-function notificar(mensagem) {
-  elements.toast.textContent = mensagem;
+function notificar(mensagem, tipo = "info") {
+  if (tipo === "error" && elements.drawer.classList.contains("open")) {
+    const erro = document.querySelector("#checkoutError");
+    erro.textContent = mensagem;
+    erro.hidden = false;
+  }
+  document.querySelector("#toastMessage").textContent = mensagem;
+  elements.toast.dataset.kind = tipo === "success" ? "success" : "info";
+  elements.toast.querySelector(".toast__icon").textContent = tipo === "success" ? "✓" : "i";
+  document.querySelector("#dismissToast").tabIndex = 0;
   elements.toast.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => elements.toast.classList.remove("show"), 2800);
+  if (tipo !== "error") toastTimer = setTimeout(fecharAviso, 4500);
+}
+
+function fecharAviso() {
+  clearTimeout(toastTimer);
+  const fechar = document.querySelector("#dismissToast");
+  if (document.activeElement === fechar) {
+    const destino = elements.drawer.classList.contains("open") ? elements.drawer.querySelector("[data-close-cart]") : document.querySelector("[data-open-cart]");
+    destino.focus({ preventScroll: true });
+  }
+  elements.toast.classList.remove("show");
+  fechar.tabIndex = -1;
 }
 
 iniciar();

@@ -1,0 +1,8 @@
+{
+  "name": "doceria-interface-checks",
+  "private": true,
+  "description": "Ferramentas de revisão da interface; não são publicadas no frontend.",
+  "devDependencies": {
+    "axe-core": "4.14.1"
+  }
+}

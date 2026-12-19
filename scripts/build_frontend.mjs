@@ -5,7 +5,7 @@ import { join } from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = join(root, 'dist');
 mkdirSync(output, { recursive: true });
-for (const file of ['index.html', 'style.css', 'javascript.js', 'assets']) {
+for (const file of ['index.html', 'tokens.css', 'style.css', 'javascript.js', 'assets']) {
   cpSync(join(root, 'front', file), join(output, file), { recursive: true });
 }
 writeFileSync(join(output, 'site-config.js'), 'window.DOCERIA_CONFIG = { demonstracao: true };\n');

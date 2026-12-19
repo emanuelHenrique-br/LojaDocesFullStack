@@ -22,3 +22,4 @@ __pycache__/
 # Publicação do frontend
 dist/
 .vercel/
+node_modules/
