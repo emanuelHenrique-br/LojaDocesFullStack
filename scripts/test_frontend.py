@@ -183,7 +183,10 @@ class FrontendTest(unittest.TestCase):
         self.page.clock.install()
         self.page.route('**/api/pedidos', lambda route: route.fulfill(
             status=400, json={'mensagem': 'Produto indisponível.'}))
-        self.prepare_checkout()
+        self.open_page()
+        expect(self.page.get_by_role('button', name='Fechar aviso')).to_have_count(0)
+        self.page.locator('[data-add]').click()
+        self.open_cart()
         self.page.locator('#checkoutButton').click()
         expect(self.page.locator('#checkoutError')).to_have_text('Produto indisponível.')
         self.page.clock.fast_forward(10_000)
@@ -192,6 +195,7 @@ class FrontendTest(unittest.TestCase):
         self.page.keyboard.press('Escape')
         self.page.locator('#dismissToast').click()
         expect(self.page.locator('[data-open-cart]')).to_be_focused()
+        expect(self.page.get_by_role('button', name='Fechar aviso')).to_have_count(0)
 
     def test_catalog_loading_is_announced(self):
         pending = []

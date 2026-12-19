@@ -418,6 +418,7 @@ function notificar(mensagem, tipo = "info") {
   elements.toast.dataset.kind = tipo === "success" ? "success" : "info";
   elements.toast.querySelector(".toast__icon").textContent = tipo === "success" ? "✓" : "i";
   document.querySelector("#dismissToast").tabIndex = 0;
+  document.querySelector("#dismissToast").hidden = false;
   elements.toast.classList.add("show");
   clearTimeout(toastTimer);
   if (tipo !== "error") toastTimer = setTimeout(fecharAviso, 4500);
@@ -432,6 +433,7 @@ function fecharAviso() {
   }
   elements.toast.classList.remove("show");
   fechar.tabIndex = -1;
+  fechar.hidden = true;
 }
 
 iniciar();
