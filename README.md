@@ -8,7 +8,30 @@ Loja virtual de confeitaria artesanal com catálogo, filtros, busca, carrinho pe
 
 ![Catálogo da Doceria Divina em desktop](docs/preview-desktop.png)
 
-[Ver a captura em celular](docs/preview-mobile.png). As capturas mostram a aplicação local com API e banco ativos. Não há endereço público de demonstração hospedada informado neste repositório.
+[Ver a captura em celular](docs/preview-mobile.png). As capturas mostram a aplicação local com API e banco ativos.
+
+## Frontend na Vercel
+
+O repositório inclui `vercel.json` para publicar uma demonstração estática do frontend. Na Vercel, importe este repositório com **Root Directory na raiz** e **Framework Preset: Other**. O arquivo de configuração define:
+
+| Configuração | Valor |
+| --- | --- |
+| Build Command | `node scripts/build_frontend.mjs` |
+| Output Directory | `dist` |
+| Dependências e variáveis de ambiente | Nenhuma para a demonstração |
+
+A demonstração permite explorar catálogo, busca, filtros e sacola persistida no navegador. Um aviso identifica o portfólio e o checkout fica desativado: não há chamadas à API, pagamento ou envio de pedidos. Apenas os arquivos do frontend são copiados para `dist/`.
+
+A execução full-stack local continua usando ASP.NET Core e PostgreSQL. A configuração local em `front/site-config.js` mantém a API ativa; o build estático gera sua própria configuração de demonstração em `dist/site-config.js`.
+
+Para verificar o mesmo artefato que será publicado, com Node.js e Playwright instalados:
+
+```bash
+node scripts/build_frontend.mjs
+python scripts/check_demo.py
+```
+
+No Windows com Edge, acrescente `--browser msedge`. Após publicar, use `python scripts/check_demo.py --url https://SEU-PROJETO.vercel.app` para verificar o endereço real.
 
 ## Funcionalidades
 

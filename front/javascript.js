@@ -1,6 +1,8 @@
 const API_BASE_URL = "";
+const MODO_DEMONSTRACAO = window.DOCERIA_CONFIG?.demonstracao === true;
 const LIMITE_QUANTIDADE = 99;
 let focoAntesDoCarrinho;
+let enviandoPedido = false;
 
 const produtosFallback = [
   { id: 1, nome: "Caixa de Macarons", preco: 69.9, imagemUrl: "assets/products/macarons.webp", categoria: "presentes", categoriaLabel: "Caixas & presentes", descricao: "6 unidades · sabores sortidos", selo: "para presentear" },
@@ -43,6 +45,12 @@ const elements = {
 };
 
 async function iniciar() {
+  if (MODO_DEMONSTRACAO) {
+    document.querySelector("#demoNotice").hidden = false;
+    document.querySelector("#checkoutNote").textContent = "A sacola é demonstrativa. Nenhum pedido será enviado.";
+    elements.checkout.disabled = true;
+    elements.checkout.firstChild.textContent = "Pedidos indisponíveis na demonstração ";
+  }
   renderizarFiltros();
   produtos = await carregarProdutos();
   carrinho = carrinho.filter(item => produtos.some(produto => produto.id === item.id));
@@ -52,6 +60,7 @@ async function iniciar() {
 }
 
 async function carregarProdutos() {
+  if (MODO_DEMONSTRACAO) return produtosFallback;
   try {
     const resposta = await fetch(`${API_BASE_URL}/api/produtos`, { headers: { Accept: "application/json" } });
     if (!resposta.ok) throw new Error("API indisponível");
@@ -147,7 +156,7 @@ function conectarEventos() {
 }
 
 function adicionarProduto(id) {
-  if (elements.checkout.disabled) return;
+  if (enviandoPedido) return;
   const item = carrinho.find(produto => produto.id === id);
   if (item?.quantidade >= LIMITE_QUANTIDADE) {
     notificar("O limite é de 99 unidades por produto.");
@@ -161,7 +170,7 @@ function adicionarProduto(id) {
 }
 
 function atualizarItem(id, acao) {
-  if (elements.checkout.disabled) return;
+  if (enviandoPedido) return;
   const item = carrinho.find(produto => produto.id === id);
   if (!item) return;
   if (acao === "mais" && item.quantidade >= LIMITE_QUANTIDADE) {
@@ -204,10 +213,11 @@ function renderizarCarrinho() {
 }
 
 async function finalizarPedido() {
-  if (elements.checkout.disabled || carrinho.length === 0) return;
+  if (MODO_DEMONSTRACAO || enviandoPedido || carrinho.length === 0) return;
   const pedido = {
     itens: carrinho.map(item => ({ produtoId: item.id, quantidade: item.quantidade }))
   };
+  enviandoPedido = true;
   elements.checkout.disabled = true;
   elements.checkout.firstChild.textContent = "Enviando pedido ";
 
@@ -235,6 +245,7 @@ async function finalizarPedido() {
   } catch {
     notificar("Não foi possível confirmar o pedido. Verifique a conexão antes de tentar novamente. Sua sacola foi preservada.");
   } finally {
+    enviandoPedido = false;
     elements.checkout.disabled = false;
     elements.checkout.firstChild.textContent = "Finalizar pedido ";
   }

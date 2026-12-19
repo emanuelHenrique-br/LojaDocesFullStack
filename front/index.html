@@ -9,9 +9,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script src="site-config.js" defer></script>
   <script src="javascript.js" defer></script>
 </head>
 <body>
+  <div class="demo-notice" id="demoNotice" hidden>
+    Demonstração de portfólio: explore o catálogo e a sacola. Pedidos, pagamentos e entregas estão desativados.
+  </div>
   <div class="announcement">
     <span>Feitos à mão, todos os dias</span>
     <span class="announcement__divider"></span>
@@ -133,7 +137,7 @@
     </div>
     <div class="cart-summary" id="cartSummary" hidden>
       <div><span>Subtotal</span><strong id="cartSubtotal">R$ 0,00</strong></div>
-      <small>Entrega calculada na próxima etapa</small>
+      <small id="checkoutNote">Entrega calculada na próxima etapa</small>
       <button class="button button--primary checkout-button" id="checkoutButton" type="button">Finalizar pedido <span>→</span></button>
     </div>
   </aside>

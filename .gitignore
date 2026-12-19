@@ -18,3 +18,7 @@ Thumbs.db
 __pycache__/
 .env
 *.log
+
+# Publicação do frontend
+dist/
+.vercel/

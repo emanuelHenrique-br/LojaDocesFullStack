@@ -168,6 +168,7 @@ footer p { text-align: center; }
 .cart-summary > div strong { font-family: var(--serif); font-size: 20px; }
 .cart-summary small { display: block; margin: 5px 0 18px; color: var(--muted); font-size: 9px; }
 .checkout-button { width: 100%; }
+.demo-notice { padding: 12px 20px; color: var(--wine-dark); background: var(--cream); border-bottom: 1px solid var(--line); text-align: center; font-size: 13px; line-height: 1.5; }
 .order-confirmation { margin: 30px clamp(20px, 7vw, 110px); padding: 30px; border: 1px solid var(--line); background: var(--cream); overflow-wrap: anywhere; }
 .order-confirmation h2 { color: var(--wine-dark); font-family: var(--serif); }
 button:disabled { opacity: .5; cursor: not-allowed; }
