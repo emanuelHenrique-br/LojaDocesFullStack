@@ -10,7 +10,16 @@ Loja virtual de confeitaria artesanal com catálogo, filtros, busca, carrinho pe
 
 ![Catálogo da Doceria Divina em desktop](docs/preview-desktop.png)
 
-[Ver a captura em celular](docs/preview-mobile.png) · [Ver a sacola](docs/preview-cart.png). As capturas versionadas mostram a demonstração estática com o visual atual.
+<details>
+<summary>Ver a interface no celular e a sacola</summary>
+
+<img src="docs/preview-mobile.png" width="360" alt="Catálogo da Doceria Divina em celular" />
+
+![Sacola com produtos da Doceria Divina](docs/preview-cart.png)
+
+</details>
+
+As capturas versionadas mostram a demonstração estática, sem envio de pedidos.
 
 ## Interface e design system
 
